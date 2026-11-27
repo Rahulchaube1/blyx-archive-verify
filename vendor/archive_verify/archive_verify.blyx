@@ -1,0 +1,63 @@
+// Compare uncompressed member counts and request integrity checks before accepting a document archive.
+use std::cli;
+
+pub fn archive_verify_start() -> vector { [0, 0, 0] }
+
+pub fn archive_verify_step(snapshot: vector, event: str, value: f64) -> vector {
+    if len(snapshot) != 3 { return []; }
+    let phase = at(snapshot, 0);
+    let saved = at(snapshot, 1);
+    let previous = at(snapshot, 2);
+    if !(phase >= 0.0 && phase < 5.0 && phase % 1.0 == 0.0 && previous >= 0.0 && previous < 6.0 && previous % 1.0 == 0.0 && saved >= 0.0 && saved <= 9007199254740991.0 && saved % 1.0 == 0.0) { return []; }
+    if !(value >= 0.0 && value <= 1000000000.0 && value % 1.0 == 0.0) { return [phase, saved, 0]; }
+    // idle
+    if phase == 0.0 {
+        if event == "manifest" && value>0.0 {
+            return [1, value, 1]; // open_archive
+        }
+    }
+    // unpacking
+    if phase == 1.0 {
+        if event == "member" && saved>0.0 {
+            return [1, saved-1.0, 2]; // count_member
+        }
+        if event == "finish" && saved==0.0 {
+            return [2, 0.0, 3]; // check_crcs
+        }
+    }
+    // verifying
+    if phase == 2.0 {
+        if event == "damaged" && value>0.0 {
+            return [3, value, 4]; // report_bad_members
+        }
+        if event == "damaged" && value==0.0 {
+            return [4, 0.0, 5]; // accept_archive
+        }
+    }
+    [phase, saved, 0]
+}
+
+pub fn archive_verify_command(snapshot: vector) -> str {
+    if len(snapshot) != 3 { return "invalid"; }
+    let action = at(snapshot, 2);
+    if action == 0.0 { return "reject"; }
+    if action == 1.0 { return "open_archive"; }
+    if action == 2.0 { return "count_member"; }
+    if action == 3.0 { return "check_crcs"; }
+    if action == 4.0 { return "report_bad_members"; }
+    if action == 5.0 { return "accept_archive"; }
+    "invalid"
+}
+
+// Stop at the first rejected event. No host effects run during replay.
+pub fn archive_verify_replay(events: arglist, values: vector) -> vector {
+    if args_len(events) != len(values) { return []; }
+    let mut state = archive_verify_start();
+    let mut i = 0;
+    while i < len(values) {
+        state = archive_verify_step(state, args_at(events, i), at(values, i));
+        if at(state, 2) == 0.0 { return []; }
+        i += 1;
+    }
+    state
+}

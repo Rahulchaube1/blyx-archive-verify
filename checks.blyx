@@ -1,0 +1,38 @@
+use std::cli;
+use vendor::archive_verify::archive_verify;
+
+fn main() {
+    let mut state = archive_verify_start();
+    state = archive_verify_step(state, "manifest", 2.0);
+    println!(archive_verify_command(state));
+    state = archive_verify_step(state, "member", 0.0);
+    println!(archive_verify_command(state));
+    state = archive_verify_step(state, "finish", 0.0);
+    println!(archive_verify_command(state));
+    state = archive_verify_step(state, "member", 0.0);
+    println!(archive_verify_command(state));
+    state = archive_verify_step(state, "finish", 0.0);
+    println!(archive_verify_command(state));
+    state = archive_verify_step(state, "damaged", 0.0);
+    println!(archive_verify_command(state));
+    println!(len(archive_verify_step([], "bad", 0.0)));
+    println!(archive_verify_command(archive_verify_step(archive_verify_start(), "unrecognized", 0.0)));
+    println!(len(archive_verify_replay(args_new(), [1])));
+    let mut events = args_new();
+    events = args_push(events, "manifest");
+    events = args_push(events, "member");
+    events = args_push(events, "member");
+    events = args_push(events, "finish");
+    events = args_push(events, "damaged");
+    println!(archive_verify_command(archive_verify_replay(events, [2, 0, 0, 0, 0])));
+    let branch_0 = archive_verify_step([0, 0, 0], "manifest", 1.0);
+    println!(at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && archive_verify_command(branch_0) == "open_archive");
+    let branch_1 = archive_verify_step([1, 1, 0], "member", 0.0);
+    println!(at(branch_1, 0) == 1.0 && at(branch_1, 1) == 0.0 && archive_verify_command(branch_1) == "count_member");
+    let branch_2 = archive_verify_step([1, 0, 0], "finish", 0.0);
+    println!(at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && archive_verify_command(branch_2) == "check_crcs");
+    let branch_3 = archive_verify_step([2, 0, 0], "damaged", 1.0);
+    println!(at(branch_3, 0) == 3.0 && at(branch_3, 1) == 1.0 && archive_verify_command(branch_3) == "report_bad_members");
+    let branch_4 = archive_verify_step([2, 0, 0], "damaged", 0.0);
+    println!(at(branch_4, 0) == 4.0 && at(branch_4, 1) == 0.0 && archive_verify_command(branch_4) == "accept_archive");
+}

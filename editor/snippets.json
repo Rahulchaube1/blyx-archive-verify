@@ -1,0 +1,27 @@
+{
+  "archive_verify_start": {
+    "prefix": "archive_verify_start",
+    "body": "archive_verify_start()",
+    "description": "Archive Verify \u00b7 Compare uncompressed member counts and request integrity checks before accepting a document archive."
+  },
+  "archive_verify_step": {
+    "prefix": "archive_verify_step",
+    "body": "archive_verify_step(${1:snapshot}, ${2:event}, ${3:value})",
+    "description": "Archive Verify \u00b7 Compare uncompressed member counts and request integrity checks before accepting a document archive."
+  },
+  "archive_verify_command": {
+    "prefix": "archive_verify_command",
+    "body": "archive_verify_command(${1:snapshot})",
+    "description": "Archive Verify \u00b7 Compare uncompressed member counts and request integrity checks before accepting a document archive."
+  },
+  "archive_verify_replay": {
+    "prefix": "archive_verify_replay",
+    "body": "archive_verify_replay(${1:events}, ${2:values})",
+    "description": "Archive Verify \u00b7 Compare uncompressed member counts and request integrity checks before accepting a document archive."
+  },
+  "Import archive_verify": {
+    "prefix": "use_archive_verify",
+    "body": "use vendor::archive_verify::archive_verify;",
+    "description": "Import the installed Archive Verify module"
+  }
+}

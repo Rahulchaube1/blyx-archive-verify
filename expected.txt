@@ -1,0 +1,6 @@
+open_archive
+count_member
+reject
+count_member
+check_crcs
+accept_archive
