@@ -2,7 +2,7 @@
   "name": "blyx-archive-verify",
   "displayName": "Archive Verify for Blyx",
   "publisher": "RahulChaube",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Compare uncompressed member counts and request integrity checks before accepting a document archive.",
   "license": "MIT",
   "engines": {

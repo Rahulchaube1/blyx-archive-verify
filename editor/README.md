@@ -1,10 +1,12 @@
 # Archive Verify
 
-![Package logo](https://github.com/Rahulchaube1/blyx-archive-verify/raw/v0.1.1/editor/icon.png)
+![Spectacled owl](https://github.com/Rahulchaube1/blyx-archive-verify/raw/v0.1.2/editor/icon.png)
 
 Compare uncompressed member counts and request integrity checks before accepting a document archive.
 
-Document production and accessibility · framework · 0.1.1
+Document production and accessibility · framework · 0.1.2
+
+Framework bird: Spectacled owl.
 
 ## Drive the workflow
 
@@ -37,11 +39,11 @@ Run `blyxc native-run main.blyx` to reproduce `expected.txt`. Run `blyxc native-
 ## Try the published project
 
 ```sh
-nest demo archive_verify@0.1.1
+nest demo archive_verify@0.1.2
 blyxc native-run archive_verify-demo/main.blyx
 ```
 
-Install with `nest add archive_verify@0.1.1` and import `vendor::archive_verify::archive_verify`.
+Install with `nest add archive_verify@0.1.2` and import `vendor::archive_verify::archive_verify`.
 
 Maintained by Rahul Chaube. [Blyx](https://www.blyx-lang.space) · [GitHub](https://github.com/Rahulchaube1) · [LinkedIn](https://www.linkedin.com/in/rahulchaube1) · [Sponsor](https://github.com/sponsors/Rahulchaube1)
 
