@@ -1,0 +1,60 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use archive_verify;
+
+pub fn archive_verify_verify_install() -> i64 {
+    let mut state = archive_verify_start();
+    state = archive_verify_step(state, "manifest", 2.0);
+    if (archive_verify_command(state)) != "open_archive" { return 1; }
+    state = archive_verify_step(state, "member", 0.0);
+    if (archive_verify_command(state)) != "count_member" { return 2; }
+    state = archive_verify_step(state, "finish", 0.0);
+    if (archive_verify_command(state)) != "reject" { return 3; }
+    state = archive_verify_step(state, "member", 0.0);
+    if (archive_verify_command(state)) != "count_member" { return 4; }
+    state = archive_verify_step(state, "finish", 0.0);
+    if (archive_verify_command(state)) != "check_crcs" { return 5; }
+    state = archive_verify_step(state, "damaged", 0.0);
+    if (archive_verify_command(state)) != "accept_archive" { return 6; }
+    if (len(archive_verify_step([], "bad", 0.0))) != 0 { return 7; }
+    if (archive_verify_command(archive_verify_step(archive_verify_start(), "unrecognized", 0.0))) != "reject" { return 8; }
+    if (len(archive_verify_replay(args_new(), [1]))) != 0 { return 9; }
+    let mut events = args_new();
+    events = args_push(events, "manifest");
+    events = args_push(events, "member");
+    events = args_push(events, "member");
+    events = args_push(events, "finish");
+    events = args_push(events, "damaged");
+    if (archive_verify_command(archive_verify_replay(events, [2, 0, 0, 0, 0]))) != "accept_archive" { return 10; }
+    let branch_0 = archive_verify_step([0, 0, 0], "manifest", 1.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && archive_verify_command(branch_0) == "open_archive") != true { return 11; }
+    let branch_1 = archive_verify_step([1, 1, 0], "member", 0.0);
+    if (at(branch_1, 0) == 1.0 && at(branch_1, 1) == 0.0 && archive_verify_command(branch_1) == "count_member") != true { return 12; }
+    let branch_2 = archive_verify_step([1, 0, 0], "finish", 0.0);
+    if (at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && archive_verify_command(branch_2) == "check_crcs") != true { return 13; }
+    let branch_3 = archive_verify_step([2, 0, 0], "damaged", 1.0);
+    if (at(branch_3, 0) == 3.0 && at(branch_3, 1) == 1.0 && archive_verify_command(branch_3) == "report_bad_members") != true { return 14; }
+    let branch_4 = archive_verify_step([2, 0, 0], "damaged", 0.0);
+    if (at(branch_4, 0) == 4.0 && at(branch_4, 1) == 0.0 && archive_verify_command(branch_4) == "accept_archive") != true { return 15; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn archive_verify_check_name(code: i64) -> str {
+    if code == 1 { return "manifest 2.0: open_archive"; }
+    if code == 2 { return "member 0.0: count_member"; }
+    if code == 3 { return "finish 0.0: reject"; }
+    if code == 4 { return "member 0.0: count_member"; }
+    if code == 5 { return "finish 0.0: check_crcs"; }
+    if code == 6 { return "damaged 0.0: accept_archive"; }
+    if code == 7 { return "len(archive_verify_step([], \"bad\", 0.0))"; }
+    if code == 8 { return "archive_verify_command(archive_verify_step(archive_verify_start(), \"unrecognized\", 0.0))"; }
+    if code == 9 { return "len(archive_verify_replay(args_new(), [1]))"; }
+    if code == 10 { return "archive_verify_command(archive_verify_replay(events, [2, 0, 0, 0, 0]))"; }
+    if code == 11 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && archive_verify_command(branch_0) == \"open_archive\""; }
+    if code == 12 { return "at(branch_1, 0) == 1.0 && at(branch_1, 1) == 0.0 && archive_verify_command(branch_1) == \"count_member\""; }
+    if code == 13 { return "at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && archive_verify_command(branch_2) == \"check_crcs\""; }
+    if code == 14 { return "at(branch_3, 0) == 3.0 && at(branch_3, 1) == 1.0 && archive_verify_command(branch_3) == \"report_bad_members\""; }
+    if code == 15 { return "at(branch_4, 0) == 4.0 && at(branch_4, 1) == 0.0 && archive_verify_command(branch_4) == \"accept_archive\""; }
+    ""
+}
