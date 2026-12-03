@@ -1,0 +1,23 @@
+use std::cli;
+use archive_verify;
+use batch;
+
+fn main() {
+    let first = archive_verify_replay_chunk(archive_verify_start(), args_push(args_push(args_new(), "manifest"), "unrecognized"), [2.0, 0]);
+    let checkpoint = archive_verify_resume(first);
+    let tail = archive_verify_replay_chunk(checkpoint, args_push(args_push(args_push(args_push(args_new(), "member"), "member"), "finish"), "damaged"), [0.0, 0.0, 0.0, 0.0]);
+    if at(first, 0) != 1.0 || at(first, 1) != 1.0 || archive_verify_command(checkpoint) != "open_archive" { process_exit(1); }
+    if at(tail, 0) != 0.0 || at(tail, 1) != 4.0 { process_exit(2); }
+    let expected = archive_verify_replay(args_push(args_push(args_push(args_push(args_push(args_new(), "manifest"), "member"), "member"), "finish"), "damaged"), [2.0, 0.0, 0.0, 0.0, 0.0]);
+    let recovered = archive_verify_resume(tail);
+    if len(recovered) != 3 || archive_verify_command(recovered) != "accept_archive" { process_exit(3); }
+    let mut i = 0;
+    while i < 3 { if at(expected, i) != at(recovered, i) { process_exit(4); } i += 1; }
+    let empty = archive_verify_replay_chunk(checkpoint, args_new(), []);
+    if at(empty, 0) != 0.0 || at(empty, 1) != 0.0 || archive_verify_command(archive_verify_resume(empty)) != "open_archive" { process_exit(5); }
+    if at(archive_verify_replay_chunk(checkpoint, args_new(), [1]), 0) != 2.0 { process_exit(6); }
+    if at(archive_verify_replay_chunk([], args_new(), []), 0) != 3.0 { process_exit(7); }
+    if len(archive_verify_resume([0, 0, -1, 0, 0])) != 0 || len(archive_verify_resume([7, 0, 0, 0, 0])) != 0 { process_exit(8); }
+    let refused = archive_verify_replay_chunk(archive_verify_start(), args_push(args_new(), "unrecognized"), [0]);
+    if at(refused, 0) != 1.0 || at(refused, 1) != 0.0 { process_exit(9); }
+}
