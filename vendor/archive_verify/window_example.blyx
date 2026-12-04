@@ -1,0 +1,16 @@
+use std::cli;
+use window;
+use archive_verify;
+
+fn main() {
+    let initial = archive_verify_cursor();
+    let first = archive_verify_replay_window(initial, 0, args_push(args_new(), "manifest"), [2.0]);
+    let remaining = args_push(args_push(args_push(args_push(args_push(args_new(), "manifest"), "member"), "member"), "finish"), "damaged");
+    let values = [2.0, 0.0, 0.0, 0.0, 0.0];
+    let finished = archive_verify_replay_window(first, 0, remaining, values);
+    let repeated = archive_verify_replay_window(finished, 0, remaining, values);
+    println!(at(first, 1));
+    println!(at(finished, 1));
+    println!(at(repeated, 1));
+    println!(archive_verify_command([at(repeated, 2), at(repeated, 3), at(repeated, 4)]));
+}
